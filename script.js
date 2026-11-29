@@ -22,6 +22,7 @@ document.addEventListener("click", (event) => {
 
 // Çizgi roman ekleme
 
+const libraryArea = document.getElementById("library-area");
 const openPopupBtn = document.getElementById("openPopupButton");
 const comicPopup = document.getElementById("comicPopup");
 const closePopupBtn = document.getElementById("closePopupButton");
@@ -37,7 +38,14 @@ const previewPlaceholder = document.getElementById("previewPlaceholder");
 const previewTitle = document.getElementById("previewTitle");
 const previewAuthor = document.getElementById("previewAuthor");
 
+const popupTitle = document.getElementById("popupTitle");
+const submitComicBtn = document.getElementById("submitComic");
+const deleteComicBtn = document.getElementById("deleteComic");
+
 if (openPopupBtn && comicPopup && addComic) {
+
+    let editingCard = null;
+
     const resetPreview = () => {
         previewImage.removeAttribute("src");
         previewImage.classList.remove("loaded");
@@ -50,11 +58,49 @@ if (openPopupBtn && comicPopup && addComic) {
         comicPopup.classList.remove("active");
         addComic.reset();
         resetPreview();
+        editingCard = null;
     }
 
-    openPopupBtn.addEventListener("click", () => {
+    const openAddPopup = () => {
+        editingCard = null;
+        popupTitle.textContent = "Çizgi Roman Ekle";
+        submitComicBtn.textContent = "Ekle";
+        cancelPopupBtn.classList.remove("hidden");
+        deleteComicBtn.classList.add("hidden");
         comicPopup.classList.add("active");
-    })
+    }
+
+    const openEditPopup = (card) => {
+        editingCard = card;
+        
+        const title = card.dataset.title || "";
+        const author = card.dataset.author || "";
+        const img = card.querySelector("img");
+        const coverSrc = img ? img.getAttribute("src") : "";
+
+        comicTitleInput.value = title;
+        comicAuthorInput.value = author;
+        comicCoverInput.value = coverSrc;
+
+        previewTitle.textContent = title || "Çizgi Roman İsmi";
+        previewAuthor.textContent = author || "Yazar";
+
+        if (coverSrc) {
+            previewImage.src = coverSrc;
+        } else {
+            previewImage.removeAttribute("src");
+            previewImage.classList.remove("loaded");
+            previewPlaceholder.classList.remove("hidden");
+        }
+
+        popupTitle.textContent = "Çizgi Romanı Düzenle";
+        submitComicBtn.textContent = "Kaydet";
+        cancelPopupBtn.classList.add("hidden");
+        deleteComicBtn.classList.remove("hidden");
+        comicPopup.classList.add("active");
+    }
+
+    openPopupBtn.addEventListener("click", openAddPopup);
 
     closePopupBtn.addEventListener("click", closePopup);
     cancelPopupBtn.addEventListener("click", closePopup);
@@ -109,18 +155,63 @@ if (openPopupBtn && comicPopup && addComic) {
         const author = comicAuthorInput.value.trim();
         const coverSrc = comicCoverInput.value.trim();
 
-        const newCard = document.createElement("article");
-        newCard.classList.add("cover-card");
-        newCard.dataset.title = title;
-        newCard.dataset.author = author;
+        if (editingCard) {
+            editingCard.dataset.title = title;
+            editingCard.dataset.author = author;
 
-        const img = document.createElement("img");
-        img.src = coverSrc;
-        img.alt = `${title} - ${author}`;
-        img.title = `${title} (${author})`;
+            const img = editingCard.querySelector("img");
+            if (img) {
+                img.src = coverSrc;
+                img.alt = `${title} - ${author}`;
+                img.title = `${title} (${author})`;
+            }
+        } else {
+            const newCard = document.createElement("article");
+            newCard.classList.add("cover-card");
+            newCard.dataset.title = title;
+            newCard.dataset.author = author;
 
-        newCard.appendChild(img);
-        openPopupBtn.after(newCard);
+            const img = document.createElement("img");
+            img.src = coverSrc;
+            img.alt = `${title} - ${author}`;
+            img.title = `${title} (${author})`;
+            newCard.appendChild(img);
+            openPopupBtn.after(newCard);
+        }
+
         closePopup();
-    })
+    });
+
+    // Var olan çizgi romanları güncelleme ve silme
+    
+    if (libraryArea) {
+        libraryArea.addEventListener("click", (event) => {
+            const clickedCard = event.target.closest(".cover-card");
+
+            if (!clickedCard) {
+                return;
+            }
+
+            openEditPopup(clickedCard);
+        });
+    } 
+    
+    if (deleteComicBtn) {
+        deleteComicBtn.addEventListener("click", () => {
+            if (!editingCard) {
+                return;
+            }
+
+            const title = editingCard.dataset.title || "Bu çizgi roman";
+            const isConfirmed = confirm(`"${title}" çizgi romanını kütüphaneden kaldırmak istediğine emin misin?`);
+            
+            if (!isConfirmed) {
+                return;
+            }
+
+            editingCard.remove();
+            closePopup();
+        });
+    }
+
 }

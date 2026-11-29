@@ -212,6 +212,7 @@ nav ul li a:hover{
     border-radius: 4px;
     transition: transform 0.2s ease;
     overflow: hidden;
+    cursor: pointer;
 }
 
 .cover-card:hover {
@@ -374,6 +375,10 @@ nav ul li a:hover{
     color: var(--decline);
 }
 
+.hidden {
+    display: none;
+}
+
 /* COMICS END */
 
 /* FORM START */
@@ -426,6 +431,7 @@ textarea:focus {
 }
 
 .submit-button,
+.delete-button,
 .reset-button {
     padding: 12px 25px;
     border: none;
@@ -454,6 +460,7 @@ textarea:focus {
     box-shadow: 0 0 4px var(--shadows); 
 }
 
+.delete-button:hover,
 .reset-button:hover {
     transform: scale(110%);
     background-color: var(--decline);
@@ -462,6 +469,7 @@ textarea:focus {
     box-shadow: 0 0 4px #8a0101;
 }
 
+.delete-button:focus,
 .reset-button:focus {    
     transform: scale(90%);
     background-color: var(--decline);
